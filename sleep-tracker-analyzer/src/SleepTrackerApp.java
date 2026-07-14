@@ -28,10 +28,9 @@ public class SleepTrackerApp {
             System.out.println("Загружено сессий: " + sessions.size());
             System.out.println();
 
-            for (Function<List<SleepingSession>, SleepAnalysisResult> analyzer : analyzers) {
-                SleepAnalysisResult result = analyzer.apply(sessions);
-                System.out.println(result);
-            }
+            analyzers.stream()
+                    .map(analyzer -> analyzer.apply(sessions))
+                    .forEach(System.out::println);
 
         } catch (IOException e) {
             System.err.println("Ошибка при чтении файла: " + e.getMessage());

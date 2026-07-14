@@ -15,8 +15,6 @@ public class ChronotypeAnalyzer
     private static final LocalTime LARK_WAKE_DEADLINE = LocalTime.of(7, 0);
     private static final LocalTime OWL_SLEEP_START = LocalTime.of(23, 0);
     private static final LocalTime OWL_WAKE_START = LocalTime.of(9, 0);
-    private static final LocalTime NIGHT_START = LocalTime.of(0, 0);
-    private static final LocalTime NIGHT_END = LocalTime.of(6, 0);
 
     @Override
     public SleepAnalysisResult apply(List<SleepingSession> sessions) {
@@ -27,8 +25,9 @@ public class ChronotypeAnalyzer
             );
         }
 
+        // Только ночные сессии (дневные игнорируются по ТЗ)
         List<SleepingSession> nightSessions = sessions.stream()
-                .filter(this::isNightSession)
+                .filter(SleepingSession::isNightSession)
                 .collect(Collectors.toList());
 
         if (nightSessions.isEmpty()) {
@@ -51,23 +50,6 @@ public class ChronotypeAnalyzer
                 "Хронотип пользователя",
                 dominant.getDisplayName()
         );
-    }
-
-    private boolean isNightSession(SleepingSession session) {
-        LocalTime sleepTime = session.getSleepTime().toLocalTime();
-        LocalTime wakeUpTime = session.getWakeUpTime().toLocalTime();
-
-        if (sleepTime.isAfter(NIGHT_END) && wakeUpTime.isBefore(NIGHT_START)
-                || sleepTime.isAfter(NIGHT_END) && wakeUpTime.equals(NIGHT_START)) {
-            return false;
-        }
-
-        if (sleepTime.isAfter(NIGHT_END) && wakeUpTime.isAfter(sleepTime)
-                && session.getDurationMinutes() < 120) {
-            return false;
-        }
-
-        return true;
     }
 
     private Chronotype classifySession(SleepingSession session) {

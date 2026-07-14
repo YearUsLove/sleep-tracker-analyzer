@@ -11,8 +11,6 @@ import java.util.stream.Collectors;
 public class SleeplessNightsAnalyzer
         implements Function<List<SleepingSession>, SleepAnalysisResult> {
 
-    private static final LocalTime NIGHT_START = LocalTime.of(0, 0);
-    private static final LocalTime NIGHT_END = LocalTime.of(6, 0);
     private static final LocalTime NOON = LocalTime.of(12, 0);
 
     @Override
@@ -25,7 +23,7 @@ public class SleeplessNightsAnalyzer
         LocalDate endDate = getNightDate(sessions.get(sessions.size() - 1).getWakeUpTime());
 
         List<LocalDate> nightsWithSleep = sessions.stream()
-                .filter(this::isNightSession)
+                .filter(SleepingSession::isNightSession)
                 .map(session -> getNightDate(session.getSleepTime()))
                 .distinct()
                 .collect(Collectors.toList());
@@ -37,28 +35,6 @@ public class SleeplessNightsAnalyzer
                 "Количество бессонных ночей",
                 Math.max(0, sleeplessNights)
         );
-    }
-
-    private boolean isNightSession(SleepingSession session) {
-        LocalDateTime sleepTime = session.getSleepTime();
-        LocalDateTime wakeUpTime = session.getWakeUpTime();
-
-        if (sleepTime.toLocalTime().isBefore(NIGHT_END) &&
-                wakeUpTime.toLocalTime().isAfter(NIGHT_START)) {
-            return true;
-        }
-
-        if (!sleepTime.toLocalDate().equals(wakeUpTime.toLocalDate())) {
-            return true;
-        }
-
-        if (sleepTime.toLocalTime().isAfter(NOON) &&
-                wakeUpTime.toLocalTime().isBefore(NIGHT_END) &&
-                sleepTime.toLocalDate().equals(wakeUpTime.toLocalDate())) {
-            return true;
-        }
-
-        return false;
     }
 
     private LocalDate getNightDate(LocalDateTime dateTime) {
